@@ -78,18 +78,53 @@ REPORT RequestId: 62e18e2d-27c0-436a-a8fa-477e423d42f0    Duration: 4341.33 ms  
 
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：  
+**使ったモデル**→us.amazon.nova-lite-v1:0　トークン数(入力・出力)：12, 512　実行時間：4341 ms  
+**公開範囲**:→画面自体はURLを知っていれば表示可能、チャットの利用にはログインが必要、terraformでemailを登録したユーザーのみがログイン可能  
+**構成**：
+
+| 役割 | 対応するリソース |
+|---|---|
+| 画面の配信（CloudFront） | `aws_cloudfront_distribution.website` |
+| 画面ファイルの保存（S3） | `aws_s3_bucket.website`、`aws_s3_object.config_js`、`aws_s3_object.index_html`、`aws_s3_object.frontend[...]` |
+| 利用者の認証（Cognito） | `aws_cognito_user_pool.chatbot`、`aws_cognito_user_pool_client.chatbot`、`aws_cognito_user.allowed[0]` |
+| API の入口（API Gateway） | `aws_api_gateway_rest_api.chatbot`、`aws_api_gateway_resource.chat`、`aws_api_gateway_authorizer.cognito`、`aws_api_gateway_method.chat_post`、`aws_api_gateway_integration.chat_post`、`aws_api_gateway_deployment.chatbot`、`aws_api_gateway_stage.prod` |
+| アプリの処理（Lambda） | `aws_lambda_function.chat` |
+| 回答の生成（Bedrock） | Lambda から Bedrock を呼び出す。Bedrock 自体は Terraform state に作成リソースとして出ず、呼び出し権限は `aws_iam_role_policy.chat_lambda_bedrock` で設定される |
+| ログ（CloudWatch Logs） | `aws_cloudwatch_log_group.chat_lambda` |  
+
+**月額試算**：利用者1000人、１日５回、×20日  
+1回あたりの入力トークン：30　出力トークン512  
+100万入力単価：$0.072　100万出力単価：$0.288  
+**推論料金の月額合計：$0.216 + $14.7456 = $14.9616（約$14.96）**
+- AI ツールを使った箇所と、自分で確かめた範囲：構成についてはcopilotに調べてもらい、結果を自分で照らし合わせて確かめた
+- 気づき・疑問：月額試算は1回のlogから想定したため、正確な値ではない。今回は出力トークンが512までに限定されていたため、上限を上げればさらに月額の合計は高くなるであろう。また、入力トークンについても会話を続けるほど増えていくため、この月額試算はかなり低く見積もった結果をいえる。
 
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+- 変更したところと理由：index.pyの"maxTokens"を512から1024へ変更、初めの処理で出力が512トークンでは回答が途中で止まってしまったため。
+- plan の差分（最後の行と、変わるリソース）：Plan: 0 to add, 1 to change, 0 to destroy.　
+```
+Terraform will perform the following actions:
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+      ~ last_modified                  = "2026-12-03T04:35:48.289+0000" -> (known after apply)
+      ~ source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM=" -> "4SHGGW3bfHtKB04mdg/PKizWKRLQiY0dh0X0jgaPJlg="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+```
+- 変更の前後の結果（同じ質問での違い）：先ほどは途中で回答が止まっていたが今回は最後まで出力できていた 
+出力トークンが増えた分、時間も長くなった、使用したメモリは同じ     
+"inputTokens": 13, "outputTokens": 602, "totalTokens": 615,  Duration: 5955.84 ms    Billed Duration: 6329 ms        Memory Size: 128 MB     Max Memory Used: 90 MBInit Duration: 372.44 ms
+
+- 戻し方と、戻した結果：git diff -- simplechat/lambda/index.py　→　git restore -- simplechat/lambda/index.py  
+"maxTokens"=512へ変更された
 
 ### 発展1 の記録
 
@@ -124,6 +159,6 @@ REPORT RequestId: 62e18e2d-27c0-436a-a8fa-477e423d42f0    Duration: 4341.33 ms  
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：後で行う（予定の時期：12/10　）
 - `terraform destroy` の最後の行：
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
