@@ -6,21 +6,71 @@
 
 - STEP 3 の plan の最後の行：
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
-
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：EYJHVGQCDYSHV
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
-
 ```text
-
+Using model: us.amazon.nova-lite-v1:0
+"usage": Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！クラウドとデプロイは、現代のITやソフトウェア開発でよく使われる用語です。それぞれについて説明しますね。\n\n### クラウド（Cloud）\n\nクラウドとは、インターネットを通じて共有されるコンピューターリソースやサービスを指します。クラウドコンピューティングは、ユーザーがオンデマンドで、必要な時に必要な分だけリソースを利用できるようにします。これにより、ユーザーは自前のハードウェアやソフトウェアを購入・管理する必要がなくなります。\n\nクラウドサービスは大きく分けて3つのタイプに分けられます：\n\n1. **IaaS（Infrastructure as a Service）**: 仮想マシン、ストレージ、ネットワークなど、基本的なハードウェアリソースを提供します。ユーザーはこれらのリソースをレンタルし、オペレーティングシステムやアプリケーションをインストールして管理します。\n\n2. **PaaS（Platform as a Service）**: 開発やデプロイメントのためのプラットフォームを提供します。これには、開発ツール、データベース管理システム、ミドルウェアなどが含まれます。ユーザーはアプリケーションを開発・デプロイ・管理できますが、基盤となるハードウェアやオペレーティングシステムはプロバイダーが管理します。\n\n3. **SaaS（Software as a Service）**: アプリケーションソフトウェアをサブスクリプション形式で提供します。ユーザーはインターネットを通じてアプリケーションを使用でき、提供元がすべての基盤となるインフラストラクチャーやプラットフォームを管理します。\n\nクラウドは、柔軟性、スケーラビリティ、コストの削減、そして柔軟なアクセスを提供することで、ビジネスや個人のニーズに合わせてリソースを調整できるようにします。\n\n### デプロイ（Deploy）\n\nデプロイとは、ソフトウェアアプリケーションやシステムを本番環境にリリースし、ユーザーが使用できるようにすることです。デプロイは開発プロセスの最後のステップで、コードのテストとビルドが完了した後に行われます。\n\nデプロイのプロセスは、次のようなステップで構成されることが一般的です：\n\n1. **ビルド**: ソースコードをコンパイルまたはビルドして、実行可能なバイナリやパッケージを作成します。\n   \n2. **テスト**: ビルドされたアプリケーションをテスト環境で動作確認や品質検証を行います。\n\n3. **リリース準備**: テストが完了したら、リリース準備を行います"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 13, "outputTokens": 512, "totalTokens": 525, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+REPORT RequestId: 62e18e2d-27c0-436a-a8fa-477e423d42f0    Duration: 4341.33 ms    Billed Duration: 4594 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 252.11 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：- stopReason が max_tokensだったため、512トークンの上限に達して生成が終了していた。
+  回答にはビルド、テスト、リリース準備まで記載されていたが、
+  リリース準備の説明に続く内容は生成されていなかった。
+  一見すると文章がひとつの説明としてまとまって見えるが、
+  モデル側では出力上限によって後続の生成が打ち切られていた。
 
 ## 宿題
 
