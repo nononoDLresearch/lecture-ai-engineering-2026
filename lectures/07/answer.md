@@ -76,7 +76,7 @@ REPORT RequestId: 62e18e2d-27c0-436a-a8fa-477e423d42f0    Duration: 4341.33 ms  
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 / 実装 / 発展1 
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：  
 **使ったモデル**→us.amazon.nova-lite-v1:0　トークン数(入力・出力)：12, 512　実行時間：4341 ms  
@@ -130,12 +130,13 @@ Terraform will perform the following actions:
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 接続先と、使ったモデル：GeminiAPI, gemini-3.5-flash-lite
+- API の仕様（認証・リクエストとレスポンスの形）：`POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`。`x-goog-api-key` ヘッダーで認証する。リクエストは `contents` の `role`（`user` / `model`）と `parts` 内のテキスト、`generationConfig`（`maxOutputTokens`、`temperature`、`topP`）で構成する。回答は `candidates[0].content.parts[0].text`、トークン情報は `usageMetadata` から取得する。
+- API キーの渡し方：キーはSecrets Managerの `simplechat/gemini-api-key` に保存する設計。TerraformからシークレットのARNをLambda環境変数 `GEMINI_API_KEY_SECRET_ARN` に渡し、Lambdaが `GetSecretValue` で取得して `x-goog-api-key` ヘッダーに設定する。キーの値はコードやTerraform変数に書かない。
+- 観測した失敗と、その原因・修正の根拠：エラーが発生しました: Request failed with status code 500  
+terraform.tfvarsのmodel_idがBedrockのままであったため、model_id = "gemini-3.5-flash-lite"へ変更した。
+- 動作の結果（Lambda のログなど）："usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 508, "totalTokenCount": 518, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 10}], "serviceTier": "standard"}, "modelVersion": "gemini-3.5-flash-lite"  
+Duration: 4512.83 ms    Billed Duration: 4806 ms        Memory Size: 128 MB    Max Memory Used: 91 MB   Init Duration: 292.70 ms
 
 ### 発展2 の記録
 
@@ -159,6 +160,6 @@ Terraform will perform the following actions:
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：後で行う（予定の時期：12/10　）
+- 片付けの状況：済
 - `terraform destroy` の最後の行：
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
