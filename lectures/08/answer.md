@@ -13,7 +13,8 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
-- やったこと：
-- 結果：
-- 気づき・疑問：
+- 取り組んだレベル：実装 
+- やったこと：ゲートにルールを 1 つ足した。回答に書いた「第N回・PDF p.N」のページが、その質問で検索したページに本当に含まれているか（検索していないページを出典にしていないか）を確かめるルールです
+- 結果：（第2回・PDF p.52）：{'citation': True, 'searched': True, 'no_search_error': True, 'expected_lecture': True, 'cited_pages_retrieved': True}
+（第2回・PDF p.99）：{'citation': True, 'searched': True, 'no_search_error': True, 'expected_lecture': True, 'cited_pages_retrieved': False}
+- 気づき・疑問：新たなルールを加えて実装することができた。検索していないページをcheck_answerに入れた場合は'cited_pages_retrieved': Falseとなり、適切にルールが導入された。
